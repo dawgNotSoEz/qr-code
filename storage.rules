@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // QR codes location
+    match /qrcodes/{fileName} {
+      // Allow reads for admins only (custom claim role=admin)
+      allow get, list: if request.auth != null && request.auth.token.role == 'admin';
+
+      // Deny client-side uploads. Cloud Functions service account uses Admin SDK and bypasses these rules.
+      allow write: if false;
+    }
+
+    // Deny all other access by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

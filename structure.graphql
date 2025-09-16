@@ -1,0 +1,46 @@
+react-web/                # Root of project
+│── .gitignore                      # Ignore node_modules, .env.local, etc.
+│── package.json                    # Dependencies (React, Firebase, QR libs)
+│── firebase.json                   # Firebase hosting + function config
+│── firestore.rules                  # Firestore DB security rules
+│── storage.rules                    # Firebase Storage security rules
+│── .env.local                       # Environment variables (API keys, secrets)
+
+├── public/
+│   ├── index.html                  # Entry HTML for React
+│   └── assets/                     # Static assets (logos, icons, fallback QR template)
+
+├── src/
+│   ├── index.js                    # React entry point
+│   ├── App.js                      # Root App router
+│   ├── App.css                     # Global styles
+
+│   ├── config/
+│   │   └── firebase.js             # Firebase SDK init with env vars
+
+│   ├── services/
+│   │   ├── qrService.js            # Logic for UID generation + QR creation
+│   │   ├── emailService.js         # Logic to trigger Cloud Function for sending emails
+│   │   └── dbService.js            # Firestore interactions (add, check dupes, mark attendance)
+
+│   ├── components/
+│   │   ├── RegistrationForm.js     # Event registration form (with validations)
+│   │   ├── QRGenerator.js          # Shows QR after successful registration
+│   │   ├── Scanner.js              # Admin QR scanner (camera/webcam)
+│   │   ├── Dashboard.js            # Admin panel: attendance, search, exports
+│   │   └── Login.js                # Admin login (protected route)
+
+│   ├── pages/
+│   │   ├── Home.js                 # Landing page for event
+│   │   ├── AdminPanel.js           # Central admin dashboard
+│   │   └── NotFound.js             # 404 page
+
+│   └── utils/
+│       └── validators.js           # Validation utils (email, phone, regNo formats)
+
+├── functions/                       # Firebase Cloud Functions (Node.js backend)
+│   ├── index.js                    # Entry for all cloud functions
+│   ├── qrHandler.js                # Function to generate signed QR URLs
+│   ├── emailHandler.js             # Function to send emails via SendGrid
+│   └── cleanupHandler.js           # Scheduled function: cleanup expired QR / old attendance
+

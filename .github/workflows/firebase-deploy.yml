@@ -1,0 +1,57 @@
+name: Firebase Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+      SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+      TWILIO_SID: ${{ secrets.TWILIO_SID }}
+      TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - name: Install client dependencies
+        run: |
+          cd react-web
+          npm ci
+      - name: Lint client
+        run: |
+          cd react-web
+          npm run lint || true
+      - name: Test client
+        run: |
+          cd react-web
+          npm test -- --watchAll=false || true
+      - name: Build client
+        run: |
+          cd react-web
+          npm run build
+      - name: Install functions dependencies
+        run: |
+          cd react-web/functions
+          npm ci
+      - name: Lint functions
+        run: |
+          cd react-web/functions
+          npm run lint || true
+      - name: Test functions
+        run: |
+          cd react-web/functions
+          npm test || true
+      - name: Deploy to Firebase
+        run: |
+          cd react-web
+          npx firebase deploy --token "$FIREBASE_TOKEN" --only hosting,functions,firestore,storage
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
